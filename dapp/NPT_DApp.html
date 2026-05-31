@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NukePower Token — DApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+<style>
+  :root {
+    --bg-primary: #0a0b0f;
+    --bg-secondary: #12141c;
+    --bg-card: #181b27;
+    --bg-card-hover: #1e2235;
+    --accent: #00ff88;
+    --accent-dim: #00cc6a;
+    --accent-glow: rgba(0,255,136,0.15);
+    --warning: #ff6b35;
+    --danger: #ff3860;
+    --text-primary: #e8eaf0;
+    --text-secondary: #8b90a5;
+    --text-dim: #555a70;
+    --border: #2a2e42;
+    --border-active: #00ff88;
+    --nuclear-yellow: #f0e130;
+    --nuclear-orange: #ff8c00;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow-glow: 0 0 30px rgba(0,255,136,0.08);
+    --font-body: 'Outfit', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background radiation effect */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(0,255,136,0.03) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(240,225,48,0.02) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(255,140,0,0.015) 0%, transparent 60%);
+    z-index: 0;
+    pointer-events: none;
+    animation: radiationPulse 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes radiationPulse {
+    0% { opacity: 0.6; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1.05); }
+  }
+
+  /* Scanline overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    z-index: 9999;
+    pointer-events: none;
+  }
+
+  /* ============ HEADER ============ */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,11,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+  }
+
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: conic-gradient(from 0deg, var(--accent), var(--nuclear-yellow), var(--nuclear-orange), var(--accent));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    animation: spin 8s linear infinite;
+    box-shadow: 0 0 20px rgba(0,255,136,0.3);
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .logo span { color: var(--accent); }
+
+  nav {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  nav button {
+    font-family: var(--font-body);
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  nav button:hover { color: var(--text-primary); }
+  nav button.active {
+    background: var(--bg-card);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,255,136,0.1);
+  }
+
+  .wallet-btn {
+    font-family: var(--font-mono);
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    color: #000;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    transition: all 0.25s;
+    box-shadow: 0 0 20px rgba(0,255,136,0.2);
+  }
+
+  .wallet-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 30px rgba(0,255,136,0.35);
+  }
+
+  .wallet-btn.connected {
+    background: var(--bg-card);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+
+  /* ============ MAIN ============ */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ CARDS ============ */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 24px;
+    transition: border-color 0.3s;
+  }
+
+  .card:hover { border-color: rgba(0,255,136,0.2); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title .icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent-glow);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-green { background: rgba(0,255,136,0.1); color: var(--accent); border: 1px solid rgba(0,255,136,0.2); }
+  .badge-yellow { background: rgba(240,225,48,0.1); color: var(--nuclear-yellow); border: 1px solid rgba(240,225,48,0.2); }
+  .badge-red { background: rgba(255,56,96,0.1); color: var(--danger); border: 1px solid rgba(255,56,96,0.2); }
+
+  /* ============ STATS GRID ============ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .stat-value .unit {
+    font-size: 14px;
+    color: var(--accent);
+    margin-left: 4px;
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-family: var(--font-mono);
+  }
+
+  /* ============ FORMS ============ */
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  input[type="text"],
+  input[type="number"] {
+    font-family: var(--font-mono);
+    width: 100%;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text-primary);
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,255,136,0.08);
+  }
+
+  .input-suffix {
+    position: absolute;
+    right: 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  .btn {
+    font-family: var(--font-body);
+    padding: 14px 28px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    transition: all 0.25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    color: #000;
+    box-shadow: 0 0 20px rgba(0,255,136,0.2);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 30px rgba(0,255,136,0.35);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-secondary {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-danger {
+    background: rgba(255,56,96,0.1);
+    color: var(--danger);
+    border: 1px solid rgba(255,56,96,0.2);
+  }
+
+  .btn-danger:hover {
+    background: rgba(255,56,96,0.2);
+  }
+
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* ============ TABLE ============ */
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th {
+    text-align: left;
+    padding: 14px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(42,46,66,0.5);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,255,136,0.02); }
+
+  .status-locked { color: var(--nuclear-yellow); }
+  .status-released { color: var(--accent); }
+  .status-refunded { color: var(--danger); }
+
+  /* ============ TOAST ============ */
+  #toast-container {
+    position: fixed;
+    top: 88px;
+    right: 24px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    font-family: var(--font-body);
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    backdrop-filter: blur(12px);
+    border: 1px solid;
+    animation: slideIn 0.3s ease, slideOut 0.3s ease 4.7s forwards;
+    max-width: 380px;
+  }
+
+  .toast-success { background: rgba(0,255,136,0.1); border-color: rgba(0,255,136,0.3); color: var(--accent); }
+  .toast-error { background: rgba(255,56,96,0.1); border-color: rgba(255,56,96,0.3); color: var(--danger); }
+  .toast-info { background: rgba(240,225,48,0.1); border-color: rgba(240,225,48,0.3); color: var(--nuclear-yellow); }
+
+  @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes slideOut { to { opacity: 0; transform: translateX(40px); } }
+
+  /* ============ PRESALE PROGRESS ============ */
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-primary);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent), var(--nuclear-yellow));
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px rgba(0,255,136,0.3);
+  }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  /* ============ RWA CARD ============ */
+  .rwa-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .rwa-field-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .rwa-field-value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-primary);
+    word-break: break-all;
+  }
+
+  /* ============ NETWORK INDICATOR ============ */
+  .network-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 6px 14px;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .network-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px;
+    color: var(--text-dim);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+
+  /* TX Hash display */
+  .tx-hash {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .tx-hash:hover { text-decoration: underline; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .header-inner { flex-wrap: wrap; gap: 12px; height: auto; padding: 12px 0; }
+    nav { order: 3; width: 100%; justify-content: center; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .rwa-card { grid-template-columns: 1fr; }
+    main { padding: 20px 16px 60px; }
+  }
+
+  /* Loading spinner */
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">☢️</div>
+      Nuke<span>Power</span>
+    </div>
+    <nav id="nav">
+      <button class="active" data-page="dashboard">Dashboard</button>
+      <button data-page="presale">Presale</button>
+      <button data-page="lockup">Lockup</button>
+      <button data-page="rwa">RWA</button>
+      <button data-page="admin">Admin</button>
+    </nav>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="network-badge" id="networkBadge">
+        <div class="network-dot"></div>
+        <span id="networkName">Not Connected</span>
+      </div>
+      <button class="wallet-btn" id="connectBtn" onclick="connectWallet()">
+        CONNECT WALLET
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TOAST ============ -->
+<div id="toast-container"></div>
+
+<!-- ============ MAIN CONTENT ============ -->
+<main>
+
+  <!-- ====== DASHBOARD ====== -->
+  <div id="page-dashboard" class="page active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">NPT Balance</div>
+        <div class="stat-value" id="statBalance">0<span class="unit">NPT</span></div>
+        <div class="stat-sub" id="statBalanceUsd">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Locked Tokens</div>
+        <div class="stat-value" id="statLocked">0<span class="unit">NPT</span></div>
+        <div class="stat-sub" id="statLockedCount">0 active locks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Supply</div>
+        <div class="stat-value">50M<span class="unit">NPT</span></div>
+        <div class="stat-sub">50,000,000 tokens</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Presale Sold</div>
+        <div class="stat-value" id="statPresaleSold">0<span class="unit">NPT</span></div>
+        <div class="stat-sub" id="statPresalePercent">0% of 30M cap</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="icon">⚡</div> Quick Actions</div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="switchPage('presale')">Buy Presale</button>
+        <button class="btn btn-secondary" onclick="switchPage('lockup')">View Locks</button>
+        <button class="btn btn-secondary" onclick="switchPage('rwa')">RWA Proofs</button>
+        <button class="btn btn-secondary" onclick="addTokenToMetaMask()">Add NPT to MetaMask</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="icon">📋</div> Contract Info</div>
+      </div>
+      <div style="display:grid;gap:12px;">
+        <div>
+          <div class="stat-label">Contract Address</div>
+          <div style="font-family:var(--font-mono);font-size:14px;color:var(--accent);word-break:break-all;" id="displayContract">—</div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="stat-label">Owner</div>
+            <div style="font-family:var(--font-mono);font-size:13px;" id="displayOwner">—</div>
+          </div>
+          <div>
+            <div class="stat-label">Contract ETH Balance</div>
+            <div style="font-family:var(--font-mono);font-size:13px;" id="displayContractEth">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== PRESALE ====== -->
+  <div id="page-presale" class="page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="icon">🚀</div> Token Presale</div>
+        <span class="badge badge-yellow" id="presaleStatus">CHECKING...</span>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:24px;">
+        <div class="stat-card">
+          <div class="stat-label">Token Price</div>
+          <div class="stat-value" id="presalePrice" style="font-size:22px;">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Your Allocation</div>
+          <div class="stat-value" id="presaleAlloc" style="font-size:22px;">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Your Tier</div>
+          <div class="stat-value" id="presaleTier" style="font-size:22px;">—</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <div class="stat-label" style="margin-bottom:8px;">Total Presale Progress</div>
+        <div class="progress-bar"><div class="progress-fill" id="presaleProgressBar" style="width:0%"></div></div>
+        <div class="progress-labels">
+          <span id="presaleProgressLabel">0 / 30,000,000 NPT</span>
+          <span id="presaleProgressPct">0%</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ETH Amount to Spend</label>
+        <div class="input-wrapper">
+          <input type="number" id="presaleEthInput" placeholder="0.0" step="0.001" min="0">
+          <span class="input-suffix">ETH</span>
+        </div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:13px;color:var(--text-secondary);margin-bottom:20px;">
+        You will receive ≈ <span id="presaleEstimate" style="color:var(--accent);">0</span> NPT (auto-locked for 12 months)
+      </div>
+      <button class="btn btn-primary btn-full" id="buyPresaleBtn" onclick="buyPresale()" disabled>
+        Buy Presale Tokens
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== LOCKUP ====== -->
+  <div id="page-lockup" class="page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="icon">🔒</div> My Token Locks</div>
+        <button class="btn btn-secondary" onclick="loadLocks()">Refresh</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Amount</th>
+              <th>Lock Start</th>
+              <th>Unlock Date</th>
+              <th>ETH Paid</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="locksTableBody">
+            <tr><td colspan="7" class="empty-state">Connect wallet to view locks</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="icon">🔐</div> Manual Lock</div>
+      </div>
+      <p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">
+        Lock your NPT tokens for 12 months. Record ETH amount for potential refund tracking.
+      </p>
+      <div class="two-col">
+        <div class="form-group">
+          <label>Token Amount</label>
+          <div class="input-wrapper">
+            <input type="number" id="lockAmountInput" placeholder="0" min="0">
+            <span class="input-suffix">NPT</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ETH Paid (for refund tracking)</label>
+          <div class="input-wrapper">
+            <input type="number" id="lockEthInput" placeholder="0.0" step="0.001" min="0">
+            <span class="input-suffix">ETH</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="lockTokens()">Lock Tokens for 12 Months</button>
+    </div>
+  </div>
+
+  <!-- ====== RWA ====== -->
+  <div id="page-rwa" class="page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="icon">🏭</div> SMR RWA Investment Proofs</div>
+        <button class="btn btn-secondary" onclick="loadRWA()">Refresh</button>
+      </div>
+      <p style="color:var(--text-secondary);font-size:14px;margin-bottom:24px;">
+        On-chain records of Small Modular Reactor (SMR) real-world asset investments backing NPT.
+      </p>
+      <div id="rwaContainer">
+        <div class="empty-state">
+          <div class="icon">📄</div>
+          <p>No RWA investments recorded yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== ADMIN ====== -->
+  <div id="page-admin" class="page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="icon">⚙️</div> Owner Admin Panel</div>
+        <span class="badge badge-red" id="adminBadge">OWNER ONLY</span>
+      </div>
+
+      <!-- Presale Config -->
+      <h3 style="font-size:16px;margin-bottom:16px;color:var(--nuclear-yellow);">Presale Configuration</h3>
+      <div class="two-col" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>Token Price (wei per 1 NPT)</label>
+          <input type="number" id="adminPrice" placeholder="e.g. 10000000000000">
+        </div>
+        <div class="form-group">
+          <label>Duration (days)</label>
+          <input type="number" id="adminDays" placeholder="30" value="30">
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:32px;">
+        <button class="btn btn-primary" onclick="adminStartPresale()">Start Presale</button>
+        <button class="btn btn-danger" onclick="adminEndPresale()">End Presale</button>
+      </div>
+
+      <!-- Whitelist -->
+      <h3 style="font-size:16px;margin-bottom:16px;color:var(--nuclear-yellow);">Whitelist Management</h3>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div class="form-group">
+          <label>Wallet Address</label>
+          <input type="text" id="adminWlAddr" placeholder="0x...">
+        </div>
+        <div class="form-group">
+          <label>Tier (1=Seed 2=Priv 3=Pub)</label>
+          <input type="number" id="adminWlTier" placeholder="1" min="1" max="3">
+        </div>
+        <div class="form-group">
+          <label>Max Allocation (NPT)</label>
+          <input type="number" id="adminWlAmount" placeholder="100000">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="adminSetAllocation()" style="margin-bottom:32px;">Set Allocation</button>
+
+      <!-- RWA -->
+      <h3 style="font-size:16px;margin-bottom:16px;color:var(--nuclear-yellow);">Add RWA Investment</h3>
+      <div class="two-col" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label>Asset Type</label>
+          <input type="text" id="rwaType" placeholder="SMR Nuclear Energy">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="rwaLocation" placeholder="South Korea / Ulsan">
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label>Investment ID</label>
+          <input type="text" id="rwaId" placeholder="NPT-RWA-2026-001">
+        </div>
+        <div class="form-group">
+          <label>Valuation USD (cents)</label>
+          <input type="number" id="rwaValuation" placeholder="500000000">
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>Document Hash (IPFS/SHA-256)</label>
+          <input type="text" id="rwaDocHash" placeholder="QmXoYp...">
+        </div>
+        <div class="form-group">
+          <label>Regulatory Body</label>
+          <input type="text" id="rwaRegBody" placeholder="NSSC Korea">
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:32px;">
+        <button class="btn btn-primary" onclick="adminAddRWA()">Add RWA Record</button>
+      </div>
+
+      <!-- Emergency -->
+      <h3 style="font-size:16px;margin-bottom:16px;color:var(--danger);">Emergency Controls</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-danger" onclick="adminPause()">⏸ Pause Contract</button>
+        <button class="btn btn-secondary" onclick="adminUnpause()">▶ Unpause Contract</button>
+        <button class="btn btn-secondary" onclick="adminDepositETH()">💰 Deposit ETH to Refund Pool</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ============================================================ -->
+<!-- JAVASCRIPT — Web3 Logic                                      -->
+<!-- ============================================================ -->
+<script>
+// =================================================================
+// CONTRACT CONFIG — Replace these after deployment
+// =================================================================
+const CONTRACT_ADDRESS = "0xE84fbE29aBb356c4D3d4eC1605084d0561D49c22"; // <-- 배포 후 여기 교체!
+const CHAIN_ID_HEX = "0xaa36a7"; // Sepolia (11155111)
+const CHAIN_NAME = "Sepolia";
+const EXPLORER_URL = "https://sepolia.etherscan.io";
+
+// Full ABI (generated from the contract)
+const CONTRACT_ABI = [
+  // ERC-20
+  "function name() view returns (string)",
+  "function symbol() view returns (string)",
+  "function decimals() view returns (uint8)",
+  "function totalSupply() view returns (uint256)",
+  "function balanceOf(address) view returns (uint256)",
+  "function transfer(address to, uint256 amount) returns (bool)",
+  "function approve(address spender, uint256 amount) returns (bool)",
+  "function allowance(address owner, address spender) view returns (uint256)",
+  "function transferFrom(address from, address to, uint256 amount) returns (bool)",
+
+  // Owner
+  "function owner() view returns (address)",
+  "function paused() view returns (bool)",
+  "function pause()",
+  "function unpause()",
+
+  // Lockup
+  "function LOCKUP_DURATION() view returns (uint256)",
+  "function lockTokens(uint256 amount, uint256 ethPaid)",
+  "function releaseTokens(uint256 lockIndex)",
+  "function claimRefund(uint256 lockIndex)",
+  "function getLocksCount(address user) view returns (uint256)",
+  "function getLock(address user, uint256 index) view returns (tuple(uint256 amount, uint256 lockStart, uint256 lockEnd, uint256 ethPaid, bool refunded, bool released))",
+
+  // Presale
+  "function presaleActive() view returns (bool)",
+  "function presaleTokenPrice() view returns (uint256)",
+  "function presaleStartTime() view returns (uint256)",
+  "function presaleEndTime() view returns (uint256)",
+  "function totalPresaleSold() view returns (uint256)",
+  "function PRESALE_TOTAL_CAP() view returns (uint256)",
+  "function tierSold(uint8) view returns (uint256)",
+  "function presaleAllocations(address) view returns (uint8 tier, uint256 maxAllocation, uint256 purchased, bool whitelisted)",
+  "function startPresale(uint256 _tokenPrice, uint256 _startTime, uint256 _endTime)",
+  "function endPresale()",
+  "function setAllocation(address user, uint8 tier, uint256 maxAllocation)",
+  "function buyPresale() payable",
+
+  // RWA
+  "function getRWACount() view returns (uint256)",
+  "function getRWAInvestment(uint256 index) view returns (tuple(string assetType, string assetLocation, string investmentId, uint256 investmentDate, uint256 valuationUSD, string documentHash, string regulatoryBody, bool verified))",
+  "function rwaActive(uint256) view returns (bool)",
+  "function addRWAInvestment(string assetType, string assetLocation, string investmentId, uint256 valuationUSD, string documentHash, string regulatoryBody) returns (uint256)",
+  "function verifyRWAInvestment(uint256 index)",
+
+  // Utility
+  "function getContractETHBalance() view returns (uint256)",
+  "function depositRefundPool() payable",
+  "function recoverTokens(uint256 amount)",
+  "function withdrawETH(uint256 amount)",
+
+  // Events
+  "event Transfer(address indexed from, address indexed to, uint256 value)",
+  "event TokensLocked(address indexed user, uint256 amount, uint256 lockEnd, uint256 ethPaid)",
+  "event TokensReleased(address indexed user, uint256 amount, uint256 lockIndex)",
+  "event RefundClaimed(address indexed user, uint256 ethAmount, uint256 tokenAmount, uint256 lockIndex)",
+  "event PresalePurchase(address indexed buyer, uint256 amount, uint256 ethSpent, uint8 tier)",
+  "event RWAInvestmentAdded(uint256 indexed investmentIndex, string assetType, string investmentId)"
+];
+
+// =================================================================
+// STATE
+// =================================================================
+let provider = null;
+let signer = null;
+let contract = null;
+let userAddress = null;
+let isOwner = false;
+
+const TIER_NAMES = ["None", "Seed", "Private", "Public"];
+
+// =================================================================
+// NAVIGATION
+// =================================================================
+document.querySelectorAll('#nav button').forEach(btn => {
+  btn.addEventListener('click', () => switchPage(btn.dataset.page));
+});
+
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelector(`#nav button[data-page="${page}"]`).classList.add('active');
+}
+
+// =================================================================
+// TOAST NOTIFICATIONS
+// =================================================================
+function toast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 5000);
+}
+
+// =================================================================
+// WALLET CONNECTION
+// =================================================================
+async function connectWallet() {
+  if (!window.ethereum) {
+    toast('MetaMask가 설치되어 있지 않습니다!', 'error');
+    return;
+  }
+
+  try {
+    // Request accounts
+    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    userAddress = accounts[0];
+
+    provider = new ethers.providers.Web3Provider(window.ethereum);
+    signer = provider.getSigner();
+    contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+
+    // Update UI
+    const short = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+    document.getElementById('connectBtn').textContent = short;
+    document.getElementById('connectBtn').classList.add('connected');
+
+    // Check network
+    const network = await provider.getNetwork();
+    document.getElementById('networkName').textContent = network.name === 'sepolia' ? 'Sepolia' : `Chain ${network.chainId}`;
+
+    // Check if owner
+    try {
+      const ownerAddr = await contract.owner();
+      isOwner = ownerAddr.toLowerCase() === userAddress.toLowerCase();
+      if (isOwner) {
+        document.getElementById('adminBadge').textContent = '✅ YOU ARE OWNER';
+        document.getElementById('adminBadge').className = 'badge badge-green';
+      }
+    } catch(e) {}
+
+    toast(`지갑 연결됨: ${short}`, 'success');
+    await refreshAll();
+
+  } catch (err) {
+    console.error(err);
+    toast('지갑 연결 실패: ' + (err.message || err), 'error');
+  }
+}
+
+// Listen for account/network changes
+if (window.ethereum) {
+  window.ethereum.on('accountsChanged', () => location.reload());
+  window.ethereum.on('chainChanged', () => location.reload());
+}
+
+// =================================================================
+// DATA LOADING
+// =================================================================
+async function refreshAll() {
+  if (!contract || !userAddress) return;
+  await Promise.all([loadDashboard(), loadPresaleInfo(), loadLocks(), loadRWA()]);
+}
+
+async function loadDashboard() {
+  try {
+    const balance = await contract.balanceOf(userAddress);
+    const formatted = parseFloat(ethers.utils.formatEther(balance));
+    document.getElementById('statBalance').innerHTML = `${formatNumber(formatted)}<span class="unit">NPT</span>`;
+
+    const totalSold = await contract.totalPresaleSold();
+    const soldFormatted = parseFloat(ethers.utils.formatEther(totalSold));
+    document.getElementById('statPresaleSold').innerHTML = `${formatNumber(soldFormatted)}<span class="unit">NPT</span>`;
+    document.getElementById('statPresalePercent').textContent = `${((soldFormatted / 30000000) * 100).toFixed(2)}% of 30M cap`;
+
+    const lockCount = await contract.getLocksCount(userAddress);
+    let totalLocked = ethers.BigNumber.from(0);
+    let activeLocks = 0;
+    for (let i = 0; i < lockCount.toNumber(); i++) {
+      const lock = await contract.getLock(userAddress, i);
+      if (!lock.released && !lock.refunded) {
+        totalLocked = totalLocked.add(lock.amount);
+        activeLocks++;
+      }
+    }
+    const lockedFormatted = parseFloat(ethers.utils.formatEther(totalLocked));
+    document.getElementById('statLocked').innerHTML = `${formatNumber(lockedFormatted)}<span class="unit">NPT</span>`;
+    document.getElementById('statLockedCount').textContent = `${activeLocks} active lock(s)`;
+
+    document.getElementById('displayContract').textContent = CONTRACT_ADDRESS;
+
+    const ownerAddr = await contract.owner();
+    document.getElementById('displayOwner').textContent = `${ownerAddr.slice(0, 10)}...${ownerAddr.slice(-8)}`;
+
+    const ethBal = await contract.getContractETHBalance();
+    document.getElementById('displayContractEth').textContent = `${ethers.utils.formatEther(ethBal)} ETH`;
+
+  } catch (e) {
+    console.error("Dashboard load error:", e);
+  }
+}
+
+async function loadPresaleInfo() {
+  try {
+    const active = await contract.presaleActive();
+    const statusEl = document.getElementById('presaleStatus');
+    const buyBtn = document.getElementById('buyPresaleBtn');
+
+    if (active) {
+      statusEl.textContent = 'ACTIVE';
+      statusEl.className = 'badge badge-green';
+      buyBtn.disabled = false;
+    } else {
+      statusEl.textContent = 'INACTIVE';
+      statusEl.className = 'badge badge-red';
+      buyBtn.disabled = true;
+    }
+
+    const price = await contract.presaleTokenPrice();
+    if (!price.isZero()) {
+      document.getElementById('presalePrice').textContent = `${ethers.utils.formatEther(price)} ETH`;
+    }
+
+    // Allocation
+    const alloc = await contract.presaleAllocations(userAddress);
+    if (alloc.whitelisted) {
+      const maxA = parseFloat(ethers.utils.formatEther(alloc.maxAllocation));
+      const purchased = parseFloat(ethers.utils.formatEther(alloc.purchased));
+      document.getElementById('presaleAlloc').textContent = `${formatNumber(maxA - purchased)} NPT`;
+      document.getElementById('presaleTier').textContent = TIER_NAMES[alloc.tier] || 'N/A';
+    } else {
+      document.getElementById('presaleAlloc').textContent = 'Not Whitelisted';
+      document.getElementById('presaleTier').textContent = '—';
+    }
+
+    // Progress
+    const totalSold = await contract.totalPresaleSold();
+    const cap = await contract.PRESALE_TOTAL_CAP();
+    const pct = cap.isZero() ? 0 : (parseFloat(ethers.utils.formatEther(totalSold)) / parseFloat(ethers.utils.formatEther(cap))) * 100;
+    document.getElementById('presaleProgressBar').style.width = `${pct}%`;
+    document.getElementById('presaleProgressLabel').textContent = `${formatNumber(parseFloat(ethers.utils.formatEther(totalSold)))} / ${formatNumber(parseFloat(ethers.utils.formatEther(cap)))} NPT`;
+    document.getElementById('presaleProgressPct').textContent = `${pct.toFixed(2)}%`;
+
+    // Estimate
+    const ethInput = document.getElementById('presaleEthInput');
+    ethInput.addEventListener('input', () => {
+      const ethVal = parseFloat(ethInput.value) || 0;
+      if (!price.isZero() && ethVal > 0) {
+        const estimate = ethVal / parseFloat(ethers.utils.formatEther(price));
+        document.getElementById('presaleEstimate').textContent = formatNumber(estimate);
+      } else {
+        document.getElementById('presaleEstimate').textContent = '0';
+      }
+    });
+
+  } catch (e) {
+    console.error("Presale load error:", e);
+  }
+}
+
+async function loadLocks() {
+  if (!contract || !userAddress) return;
+  const tbody = document.getElementById('locksTableBody');
+
+  try {
+    const count = await contract.getLocksCount(userAddress);
+    if (count.toNumber() === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No locks found</td></tr>';
+      return;
+    }
+
+    let html = '';
+    for (let i = 0; i < count.toNumber(); i++) {
+      const lock = await contract.getLock(userAddress, i);
+      const amount = parseFloat(ethers.utils.formatEther(lock.amount));
+      const ethPaid = parseFloat(ethers.utils.formatEther(lock.ethPaid));
+      const start = new Date(lock.lockStart.toNumber() * 1000).toLocaleDateString();
+      const end = new Date(lock.lockEnd.toNumber() * 1000).toLocaleDateString();
+      const now = Math.floor(Date.now() / 1000);
+
+      let status, statusClass, actions;
+      if (lock.refunded) {
+        status = 'REFUNDED';
+        statusClass = 'status-refunded';
+        actions = '—';
+      } else if (lock.released) {
+        status = 'RELEASED';
+        statusClass = 'status-released';
+        actions = '—';
+      } else if (now >= lock.lockEnd.toNumber()) {
+        status = 'UNLOCKABLE';
+        statusClass = 'status-released';
+        actions = `<button class="btn btn-primary" style="padding:6px 14px;font-size:12px;" onclick="releaseTokens(${i})">Release</button>`;
+      } else {
+        status = 'LOCKED';
+        statusClass = 'status-locked';
+        actions = `<button class="btn btn-danger" style="padding:6px 14px;font-size:12px;" onclick="claimRefund(${i})">Refund</button>`;
+      }
+
+      html += `<tr>
+        <td>${i}</td>
+        <td>${formatNumber(amount)} NPT</td>
+        <td>${start}</td>
+        <td>${end}</td>
+        <td>${ethPaid.toFixed(4)} ETH</td>
+        <td class="${statusClass}">${status}</td>
+        <td>${actions}</td>
+      </tr>`;
+    }
+    tbody.innerHTML = html;
+
+  } catch (e) {
+    console.error("Locks load error:", e);
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Error loading locks</td></tr>';
+  }
+}
+
+async function loadRWA() {
+  if (!contract) return;
+  const container = document.getElementById('rwaContainer');
+
+  try {
+    const count = await contract.getRWACount();
+    if (count.toNumber() === 0) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">📄</div><p>No RWA investments recorded yet.</p></div>';
+      return;
+    }
+
+    let html = '';
+    for (let i = 0; i < count.toNumber(); i++) {
+      const rwa = await contract.getRWAInvestment(i);
+      const active = await contract.rwaActive(i);
+      const date = new Date(rwa.investmentDate.toNumber() * 1000).toLocaleDateString();
+      const valuation = (rwa.valuationUSD.toNumber() / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+
+      html += `<div class="rwa-card" style="opacity:${active ? 1 : 0.5}">
+        <div>
+          <div class="rwa-field-label">Asset Type</div>
+          <div class="rwa-field-value">${escapeHtml(rwa.assetType)}</div>
+        </div>
+        <div>
+          <div class="rwa-field-label">Location</div>
+          <div class="rwa-field-value">${escapeHtml(rwa.assetLocation)}</div>
+        </div>
+        <div>
+          <div class="rwa-field-label">Investment ID</div>
+          <div class="rwa-field-value">${escapeHtml(rwa.investmentId)}</div>
+        </div>
+        <div>
+          <div class="rwa-field-label">Date</div>
+          <div class="rwa-field-value">${date}</div>
+        </div>
+        <div>
+          <div class="rwa-field-label">Valuation</div>
+          <div class="rwa-field-value" style="color:var(--accent);">${valuation}</div>
+        </div>
+        <div>
+          <div class="rwa-field-label">Regulatory Body</div>
+          <div class="rwa-field-value">${escapeHtml(rwa.regulatoryBody)}</div>
+        </div>
+        <div style="grid-column:1/-1;">
+          <div class="rwa-field-label">Document Hash</div>
+          <div class="rwa-field-value" style="font-size:11px;">${escapeHtml(rwa.documentHash)}</div>
+        </div>
+        <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center;">
+          <span class="badge ${rwa.verified ? 'badge-green' : 'badge-yellow'}">${rwa.verified ? '✅ VERIFIED' : '⏳ PENDING'}</span>
+          ${active ? '' : '<span class="badge badge-red">DEACTIVATED</span>'}
+        </div>
+      </div>`;
+    }
+    container.innerHTML = html;
+
+  } catch (e) {
+    console.error("RWA load error:", e);
+  }
+}
+
+// =================================================================
+// TRANSACTIONS
+// =================================================================
+async function buyPresale() {
+  if (!contract) return toast('지갑을 먼저 연결하세요.', 'error');
+  const ethAmount = document.getElementById('presaleEthInput').value;
+  if (!ethAmount || parseFloat(ethAmount) <= 0) return toast('ETH 금액을 입력하세요.', 'error');
+
+  try {
+    toast('트랜잭션 전송 중...', 'info');
+    const tx = await contract.buyPresale({ value: ethers.utils.parseEther(ethAmount) });
+    toast('트랜잭션 확인 대기 중...', 'info');
+    await tx.wait();
+    toast('프리세일 구매 성공!', 'success');
+    await refreshAll();
+  } catch (e) {
+    console.error(e);
+    toast('구매 실패: ' + extractError(e), 'error');
+  }
+}
+
+async function lockTokens() {
+  if (!contract) return toast('지갑을 먼저 연결하세요.', 'error');
+  const amount = document.getElementById('lockAmountInput').value;
+  const ethPaid = document.getElementById('lockEthInput').value || '0';
+  if (!amount || parseFloat(amount) <= 0) return toast('토큰 수량을 입력하세요.', 'error');
+
+  try {
+    toast('트랜잭션 전송 중...', 'info');
+    const tx = await contract.lockTokens(
+      ethers.utils.parseEther(amount),
+      ethers.utils.parseEther(ethPaid)
+    );
+    await tx.wait();
+    toast('토큰 락업 완료!', 'success');
+    await refreshAll();
+  } catch (e) {
+    toast('락업 실패: ' + extractError(e), 'error');
+  }
+}
+
+async function releaseTokens(index) {
+  if (!contract) return;
+  try {
+    toast('토큰 해제 중...', 'info');
+    const tx = await contract.releaseTokens(index);
+    await tx.wait();
+    toast('토큰이 해제되었습니다!', 'success');
+    await refreshAll();
+  } catch (e) {
+    toast('해제 실패: ' + extractError(e), 'error');
+  }
+}
+
+async function claimRefund(index) {
+  if (!contract) return;
+  if (!confirm('정말 환불을 요청하시겠습니까? 잠긴 토큰이 반환되고 ETH를 돌려받습니다.')) return;
+  try {
+    toast('환불 처리 중...', 'info');
+    const tx = await contract.claimRefund(index);
+    await tx.wait();
+    toast('환불 완료!', 'success');
+    await refreshAll();
+  } catch (e) {
+    toast('환불 실패: ' + extractError(e), 'error');
+  }
+}
+
+// =================================================================
+// ADMIN FUNCTIONS
+// =================================================================
+async function adminStartPresale() {
+  if (!contract || !isOwner) return toast('Owner 권한이 필요합니다.', 'error');
+  const price = document.getElementById('adminPrice').value;
+  const days = document.getElementById('adminDays').value || 30;
+  if (!price) return toast('토큰 가격을 입력하세요.', 'error');
+
+  const start = Math.floor(Date.now() / 1000);
+  const end = start + (parseInt(days) * 86400);
+
+  try {
+    toast('프리세일 시작 중...', 'info');
+    const tx = await contract.startPresale(price, start, end);
+    await tx.wait();
+    toast('프리세일이 시작되었습니다!', 'success');
+    await refreshAll();
+  } catch (e) {
+    toast('실패: ' + extractError(e), 'error');
+  }
+}
+
+async function adminEndPresale() {
+  if (!contract || !isOwner) return toast('Owner 권한이 필요합니다.', 'error');
+  try {
+    const tx = await contract.endPresale();
+    await tx.wait();
+    toast('프리세일이 종료되었습니다.', 'success');
+    await refreshAll();
+  } catch (e) {
+    toast('실패: ' + extractError(e), 'error');
+  }
+}
+
+async function adminSetAllocation() {
+  if (!contract || !isOwner) return toast('Owner 권한이 필요합니다.', 'error');
+  const addr = document.getElementById('adminWlAddr').value;
+  const tier = document.getElementById('adminWlTier').value;
+  const amount = document.getElementById('adminWlAmount').value;
+  if (!addr || !tier || !amount) return toast('모든 필드를 입력하세요.', 'error');
+
+  try {
+    toast('할당량 설정 중...', 'info');
+    const tx = await contract.setAllocation(addr, parseInt(tier), ethers.utils.parseEther(amount));
+    await tx.wait();
+    toast('할당량이 설정되었습니다!', 'success');
+  } catch (e) {
+    toast('실패: ' + extractError(e), 'error');
+  }
+}
+
+async function adminAddRWA() {
+  if (!contract || !isOwner) return toast('Owner 권한이 필요합니다.', 'error');
+  const type = document.getElementById('rwaType').value;
+  const loc = document.getElementById('rwaLocation').value;
+  const id = document.getElementById('rwaId').value;
+  const val = document.getElementById('rwaValuation').value;
+  const hash = document.getElementById('rwaDocHash').value;
+  const reg = document.getElementById('rwaRegBody').value;
+
+  if (!type || !loc || !id || !val || !hash || !reg) return toast('모든 필드를 입력하세요.', 'error');
+
+  try {
+    toast('RWA 기록 추가 중...', 'info');
+    const tx = await contract.addRWAInvestment(type, loc, id, parseInt(val), hash, reg);
+    await tx.wait();
+    toast('RWA 투자 증명이 추가되었습니다!', 'success');
+    await loadRWA();
+  } catch (e) {
+    toast('실패: ' + extractError(e), 'error');
+  }
+}
+
+async function adminPause() {
+  if (!contract || !isOwner) return;
+  try {
+    const tx = await contract.pause();
+    await tx.wait();
+    toast('컨트랙트가 일시정지되었습니다.', 'success');
+  } catch (e) { toast('실패: ' + extractError(e), 'error'); }
+}
+
+async function adminUnpause() {
+  if (!contract || !isOwner) return;
+  try {
+    const tx = await contract.unpause();
+    await tx.wait();
+    toast('컨트랙트가 재개되었습니다.', 'success');
+  } catch (e) { toast('실패: ' + extractError(e), 'error'); }
+}
+
+async function adminDepositETH() {
+  if (!contract || !isOwner) return;
+  const amount = prompt('입금할 ETH 수량을 입력하세요:', '0.1');
+  if (!amount) return;
+  try {
+    toast('ETH 입금 중...', 'info');
+    const tx = await contract.depositRefundPool({ value: ethers.utils.parseEther(amount) });
+    await tx.wait();
+    toast(`${amount} ETH가 환불 풀에 입금되었습니다.`, 'success');
+    await loadDashboard();
+  } catch (e) { toast('실패: ' + extractError(e), 'error'); }
+}
+
+// =================================================================
+// UTILITY
+// =================================================================
+async function addTokenToMetaMask() {
+  if (!window.ethereum) return toast('MetaMask가 필요합니다.', 'error');
+  try {
+    await window.ethereum.request({
+      method: 'wallet_watchAsset',
+      params: {
+        type: 'ERC20',
+        options: {
+          address: CONTRACT_ADDRESS,
+          symbol: 'NPT',
+          decimals: 18,
+        }
+      }
+    });
+    toast('NPT 토큰이 MetaMask에 추가되었습니다!', 'success');
+  } catch (e) {
+    toast('토큰 추가 실패', 'error');
+  }
+}
+
+function formatNumber(n) {
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(2) + 'M';
+  if (n >= 1_000) return (n / 1_000).toFixed(2) + 'K';
+  return n.toFixed(2);
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+function extractError(e) {
+  if (e.reason) return e.reason;
+  if (e.data && e.data.message) return e.data.message;
+  if (e.message) {
+    const match = e.message.match(/reason="([^"]+)"/);
+    if (match) return match[1];
+    if (e.message.length > 100) return e.message.slice(0, 100) + '...';
+    return e.message;
+  }
+  return 'Unknown error';
+}
+</script>
+</body>
+</html>

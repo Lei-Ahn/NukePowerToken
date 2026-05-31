@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NukePower Token (NPT) — Whitepaper v1.1</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0e17;
+    --bg-secondary: #111827;
+    --bg-card: #151d2e;
+    --bg-card-hover: #1a2540;
+    --accent-cyan: #00e5ff;
+    --accent-green: #39ff85;
+    --accent-yellow: #ffd600;
+    --accent-orange: #ff8a00;
+    --accent-red: #ff4757;
+    --accent-purple: #a78bfa;
+    --text-primary: #e8ecf4;
+    --text-secondary: #8b95a8;
+    --text-muted: #5a6478;
+    --border: #1e293b;
+    --border-accent: rgba(0, 229, 255, 0.2);
+    --glow-cyan: rgba(0, 229, 255, 0.15);
+    --glow-green: rgba(57, 255, 133, 0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', 'Noto Sans KR', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ─── COVER ─── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 60px 32px;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, var(--glow-cyan) 0%, transparent 65%);
+    pointer-events: none;
+    animation: pulse-glow 6s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+    50% { opacity: 0.8; transform: translateX(-50%) scale(1.1); }
+  }
+
+  .cover-reactor {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin-bottom: 48px;
+  }
+
+  .reactor-core {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 3px solid var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 70%);
+    animation: rotate-ring 20s linear infinite;
+  }
+
+  @keyframes rotate-ring {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .reactor-inner {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(57,255,133,0.1) 0%, transparent 70%);
+    animation: rotate-ring 12s linear infinite reverse;
+  }
+
+  .reactor-symbol {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    font-family: 'JetBrains Mono', monospace;
+    animation: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .cover h1 {
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .cover h1 span {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cover-sub {
+    font-size: 20px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    margin-bottom: 40px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .cover-tagline {
+    font-size: 17px;
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin-bottom: 48px;
+    line-height: 1.7;
+  }
+
+  .cover-highlight {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 229, 255, 0.06);
+    border: 1px solid var(--border-accent);
+    border-radius: 12px;
+    padding: 20px 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: var(--accent-cyan);
+    margin-bottom: 48px;
+  }
+
+  .cover-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ─── SECTION ─── */
+  .section {
+    padding: 80px 0;
+    border-top: 1px solid var(--border);
+    position: relative;
+  }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-num::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent-cyan);
+  }
+
+  .section h2 {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 32px;
+    line-height: 1.3;
+  }
+
+  .section h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    margin-top: 40px;
+    color: var(--text-primary);
+  }
+
+  .section p {
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    max-width: 720px;
+    font-size: 15.5px;
+  }
+
+  /* ─── STAT CARDS ─── */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    transition: border-color 0.3s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--border-accent);
+  }
+
+  .stat-card .label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-card .value {
+    font-size: 32px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-card .value.cyan { color: var(--accent-cyan); }
+  .stat-card .value.green { color: var(--accent-green); }
+  .stat-card .value.yellow { color: var(--accent-yellow); }
+
+  .stat-card .desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* ─── PROBLEM CARDS ─── */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 32px 0;
+  }
+
+  .problem-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .problem-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--accent-red);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .problem-card.solution::before {
+    background: var(--accent-green);
+  }
+
+  .problem-card .icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .problem-card h4 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .problem-card p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  /* ─── FLOW DIAGRAM ─── */
+  .flow-diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    margin: 40px 0;
+    overflow-x: auto;
+  }
+
+  .flow-diagram h4 {
+    font-size: 14px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    text-align: center;
+  }
+
+  .flow-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+
+  .flow-step {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    min-width: 140px;
+    text-align: center;
+    position: relative;
+  }
+
+  .flow-step .step-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .flow-step .step-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .flow-step .step-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .flow-arrow {
+    color: var(--accent-cyan);
+    font-size: 20px;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  /* ─── DONUT CHART ─── */
+  .chart-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    margin: 40px 0;
+  }
+
+  .chart-container h4 {
+    font-size: 14px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    text-align: center;
+  }
+
+  .chart-flex {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 60px;
+    flex-wrap: wrap;
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .legend-label {
+    color: var(--text-secondary);
+    min-width: 140px;
+  }
+
+  .legend-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 80px;
+    text-align: right;
+  }
+
+  /* ─── TABLE ─── */
+  .table-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 32px 0;
+  }
+
+  .table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table-wrap thead th {
+    background: rgba(0, 229, 255, 0.05);
+    padding: 16px 24px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent-cyan);
+    font-family: 'JetBrains Mono', monospace;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  .table-wrap tbody td {
+    padding: 16px 24px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-wrap tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .table-wrap tbody tr:hover {
+    background: var(--bg-card-hover);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .badge-cyan { background: rgba(0,229,255,0.1); color: var(--accent-cyan); }
+  .badge-green { background: rgba(57,255,133,0.1); color: var(--accent-green); }
+  .badge-yellow { background: rgba(255,214,0,0.1); color: var(--accent-yellow); }
+  .badge-purple { background: rgba(167,139,250,0.1); color: var(--accent-purple); }
+  .badge-orange { background: rgba(255,138,0,0.1); color: var(--accent-orange); }
+
+  /* ─── ROADMAP ─── */
+  .roadmap {
+    position: relative;
+    padding-left: 40px;
+    margin: 40px 0;
+  }
+
+  .roadmap::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent-cyan), var(--accent-green), var(--accent-yellow));
+  }
+
+  .roadmap-item {
+    position: relative;
+    margin-bottom: 36px;
+    padding: 24px 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
+  .roadmap-item::before {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 30px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-cyan);
+    background: var(--bg-primary);
+  }
+
+  .roadmap-item.active::before {
+    background: var(--accent-cyan);
+    box-shadow: 0 0 12px var(--glow-cyan);
+  }
+
+  .roadmap-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-cyan);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .roadmap-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .roadmap-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ─── UTILITY CARDS ─── */
+  .utility-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .utility-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .utility-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-2px);
+  }
+
+  .utility-card .u-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+
+  .utility-card .u-icon.cyan-bg {
+    background: rgba(0,229,255,0.08);
+  }
+
+  .utility-card .u-icon.green-bg {
+    background: rgba(57,255,133,0.08);
+  }
+
+  .utility-card .u-icon.yellow-bg {
+    background: rgba(255,214,0,0.08);
+  }
+
+  .utility-card h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .utility-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    max-width: none;
+  }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(0,229,255,0.06), rgba(57,255,133,0.04));
+    border: 1px solid var(--border-accent);
+    border-radius: 16px;
+    padding: 32px;
+    margin: 32px 0;
+    text-align: center;
+  }
+
+  .highlight-box .big-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 44px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .highlight-box .big-label {
+    font-size: 16px;
+    color: var(--text-secondary);
+  }
+
+  .highlight-box .big-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* ─── COMPARISON BAR ─── */
+  .compare-bars {
+    margin: 32px 0;
+  }
+
+  .bar-item {
+    margin-bottom: 20px;
+  }
+
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .bar-label span:first-child {
+    color: var(--text-secondary);
+  }
+
+  .bar-label span:last-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .bar-track {
+    height: 8px;
+    background: var(--bg-secondary);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    padding: 60px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .footer p {
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: none;
+    margin-bottom: 8px;
+  }
+
+  .disclaimer {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin: 40px 0;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .disclaimer strong {
+    color: var(--text-secondary);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .cover h1 { font-size: 34px; }
+    .stat-row, .utility-grid { grid-template-columns: 1fr; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .flow-steps { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+    .chart-flex { flex-direction: column; }
+    .section h2 { font-size: 26px; }
+  }
+
+  @media print {
+    body { background: #fff; color: #111; }
+    .cover::before { display: none; }
+    .section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- PAGE 1: COVER                              -->
+<!-- ════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-reactor">
+    <div class="reactor-core">
+      <div class="reactor-inner"></div>
+    </div>
+    <div class="reactor-symbol">⚛</div>
+  </div>
+  <h1><span>NukePower</span> Token</h1>
+  <div class="cover-sub">NPT — Whitepaper v1.1</div>
+  <p class="cover-tagline">
+    SMR(소형 모듈 원자로) 발전소의 실제 수익을 블록체인으로 토큰화하여,<br>
+    누구나 원전 수익을 소유할 수 있는 세상을 만듭니다.
+  </p>
+  <div class="cover-highlight">
+    ⚡ SMR 1기 연수익 $10M → 30%가 NPT 홀더에게 자동 분배
+  </div>
+  <div class="cover-meta">
+    May 2026 &nbsp;·&nbsp; Confidential &nbsp;·&nbsp; Version 1.1
+  </div>
+</div>
+
+
+<div class="page">
+<!-- ════════════════════════════════════════════ -->
+<!-- PAGE 2: 문제 정의                            -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">01 — Problem</div>
+  <h2>$1조 시장,<br>개인에겐 열리지 않은 문</h2>
+  <p>
+    소형 모듈 원자로(SMR)는 차세대 에너지 인프라의 핵심입니다. 기존 대형 원전 대비 건설 기간이 짧고, 분산 배치가 가능하며, 탄소 중립 에너지를 안정적으로 공급합니다. 글로벌 SMR 시장은 2035년까지 $1조 규모에 도달할 것으로 전망되지만, 일반 개인은 이 시장에 참여할 수 있는 방법이 전무합니다.
+  </p>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="label">SMR 글로벌 시장 규모</div>
+      <div class="value cyan">$1T</div>
+      <div class="desc">2035년 전망</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">SMR 평균 수익률</div>
+      <div class="value green">8–12%</div>
+      <div class="desc">연간 안정 수익</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">최소 투자 금액</div>
+      <div class="value yellow">$1B</div>
+      <div class="desc">개인 참여 불가</div>
+    </div>
+  </div>
+
+  <div class="problem-grid">
+    <div class="problem-card">
+      <span class="icon">🔒</span>
+      <h4>높은 진입장벽</h4>
+      <p>SMR 프로젝트 최소 투자금은 $1B 이상. 기관 투자자와 국가 주도 프로젝트만 참여 가능합니다.</p>
+    </div>
+    <div class="problem-card">
+      <span class="icon">📊</span>
+      <h4>유동성 부재</h4>
+      <p>에너지 인프라 투자는 10~30년 장기 잠금이 일반적. 중도 매각이나 부분 환매가 사실상 불가능합니다.</p>
+    </div>
+    <div class="problem-card">
+      <span class="icon">🌐</span>
+      <h4>지역 제한</h4>
+      <p>원전 투자는 해당 국가 규제 하에 진행. 글로벌 투자자의 교차 참여가 극도로 제한적입니다.</p>
+    </div>
+    <div class="problem-card">
+      <span class="icon">📄</span>
+      <h4>투명성 부족</h4>
+      <p>수익 분배 구조가 불투명하고, 실시간 발전 데이터를 확인할 방법이 없습니다.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- PAGE 3: 해결책                               -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">02 — Solution</div>
+  <h2>실제 발전 수익을<br>당신의 지갑으로</h2>
+  <p>
+    NukePower Token(NPT)은 단순한 유틸리티 토큰이 아닙니다. SMR 발전소의 <strong>실제 운영 수익(Real-World Asset)</strong>에 연동된 자산 소유권 토큰입니다. '투자'가 아닌, <strong>'실제 자산 소유권'</strong>으로 설계되었습니다.
+  </p>
+
+  <div class="highlight-box">
+    <div class="big-num">월 $250</div>
+    <div class="big-label">1,000 NPT 보유 시 예상 월 수익 (SMR 50기 기준)</div>
+    <div class="big-desc">연 $150M 분배 풀 ÷ 50M NPT × 1,000 NPT = 연 $3,000 → 월 약 $250</div>
+  </div>
+
+  <p>
+    이것을 쉽게 비유하면 — 10,000 NPT를 보유하면 SMR 50기 네트워크 기준 매월 약 $2,500이 자동으로 지갑에 입금됩니다. <strong>SMR 10기 기준으로도 10,000 NPT 보유 시 월 $600이 자동 입금되어, 건물 한 채에서 나오는 월세 수익에 준합니다.</strong> SMR 네트워크가 확장될수록 수익 풀은 비례해서 증가합니다.
+  </p>
+
+  <h3>수익 분배 흐름</h3>
+
+  <div class="flow-diagram">
+    <h4>SMR Revenue → NPT Holder Flow</h4>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <span class="step-icon">🏭</span>
+        <div class="step-label">SMR 발전소</div>
+        <div class="step-desc">전력 생산·판매</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <span class="step-icon">🏢</span>
+        <div class="step-label">SPC 법인</div>
+        <div class="step-desc">수익권 계약 보유</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <span class="step-icon">📡</span>
+        <div class="step-label">Oracle 연동</div>
+        <div class="step-desc">수익 데이터 검증</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <span class="step-icon">📜</span>
+        <div class="step-label">스마트 컨트랙트</div>
+        <div class="step-desc">30% 자동 배분 계산</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <span class="step-icon">👛</span>
+        <div class="step-label">NPT 홀더 지갑</div>
+        <div class="step-desc">월 자동 입금</div>
+      </div>
+    </div>
+  </div>
+
+  <p>
+    SMR 발전소의 수익은 싱가포르 SPC(특수목적법인)가 계약에 따라 수령합니다. Chainlink Oracle이 발전량과 수익 데이터를 블록체인에 기록하고, Distributor 스마트 컨트랙트가 검증된 수익의 30%를 NPT 보유 비율에 따라 자동 분배합니다. SPC가 실물 수익권과 온체인 분배 사이의 법적 연결고리 역할을 합니다.
+  </p>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- PAGE 4: 토크노믹스                            -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">03 — Tokenomics</div>
+  <h2>토큰 분배 구조</h2>
+  <p>
+    NPT의 총 공급량은 <strong>50,000,000 NPT</strong>로 고정되며, 추가 발행은 불가합니다. 투명하고 균형 잡힌 분배를 통해 장기적 생태계 성장을 보장합니다.
+  </p>
+
+  <div class="chart-container">
+    <h4>NPT 토큰 분배 차트</h4>
+    <div class="chart-flex">
+      <!-- SVG Donut Chart -->
+      <svg width="240" height="240" viewBox="0 0 240 240">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+        <!-- Community 45% - cyan -->
+        <circle cx="120" cy="120" r="90" fill="none" stroke="#00e5ff" stroke-width="28"
+                stroke-dasharray="254.47 311.02" stroke-dashoffset="0"
+                transform="rotate(-90 120 120)" filter="url(#glow)" opacity="0.9"/>
+        <!-- RWA Partners 25% - green -->
+        <circle cx="120" cy="120" r="90" fill="none" stroke="#39ff85" stroke-width="28"
+                stroke-dasharray="141.37 424.12" stroke-dashoffset="-254.47"
+                transform="rotate(-90 120 120)" opacity="0.9"/>
+        <!-- Public Sale 20% - yellow -->
+        <circle cx="120" cy="120" r="90" fill="none" stroke="#ffd600" stroke-width="28"
+                stroke-dasharray="113.10 452.39" stroke-dashoffset="-395.84"
+                transform="rotate(-90 120 120)" opacity="0.9"/>
+        <!-- Team 10% (계산 보정: 나머지를 5%/5%로 시각화) -->
+        <circle cx="120" cy="120" r="90" fill="none" stroke="#a78bfa" stroke-width="28"
+                stroke-dasharray="56.55 508.94" stroke-dashoffset="-508.94"
+                transform="rotate(-90 120 120)" opacity="0.9"/>
+        <!-- Inner circle for clean look -->
+        <circle cx="120" cy="120" r="72" fill="#151d2e"/>
+        <text x="120" y="112" text-anchor="middle" fill="#e8ecf4" font-family="JetBrains Mono" font-size="22" font-weight="700">50M</text>
+        <text x="120" y="134" text-anchor="middle" fill="#5a6478" font-family="JetBrains Mono" font-size="11">TOTAL SUPPLY</text>
+      </svg>
+
+      <div class="chart-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#00e5ff"></div>
+          <span class="legend-label">커뮤니티</span>
+          <span class="legend-value">45% — 22.5M</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#39ff85"></div>
+          <span class="legend-label">RWA 파트너</span>
+          <span class="legend-value">25% — 12.5M</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#ffd600"></div>
+          <span class="legend-label">공개 판매</span>
+          <span class="legend-value">20% — 10.0M</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#a78bfa"></div>
+          <span class="legend-label">팀 (36개월 베스팅)</span>
+          <span class="legend-value">10% — 5.0M</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>카테고리</th>
+          <th>비율</th>
+          <th>수량</th>
+          <th>베스팅</th>
+          <th>용도</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-cyan">커뮤니티</span></td>
+          <td>45%</td>
+          <td>22,500,000 NPT</td>
+          <td>단계적 릴리즈</td>
+          <td>에어드랍, 스테이킹 보상, 생태계 인센티브</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">RWA 파트너</span></td>
+          <td>25%</td>
+          <td>12,500,000 NPT</td>
+          <td>24개월 선형 베스팅</td>
+          <td>SMR 운영사, 에너지 기업 파트너십</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">공개 판매</span></td>
+          <td>20%</td>
+          <td>10,000,000 NPT</td>
+          <td>TGE 시 100% 언락</td>
+          <td>IDO / IEO / 퍼블릭 세일</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">팀</span></td>
+          <td>10%</td>
+          <td>5,000,000 NPT</td>
+          <td>6개월 클리프 + 36개월 선형</td>
+          <td>핵심 팀 인센티브, 장기 커밋먼트</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>수익 분배 시뮬레이션</h3>
+  <p>SMR 네트워크 확장에 따른 NPT 홀더 예상 수익입니다.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>시나리오</th>
+          <th>SMR 수</th>
+          <th>연 총수익</th>
+          <th>분배 풀 (30%)</th>
+          <th>1,000 NPT 연 수익</th>
+          <th>1,000 NPT 월 수익</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-cyan">Phase 1</span></td>
+          <td>1기</td>
+          <td>$10M</td>
+          <td>$3M</td>
+          <td>$60</td>
+          <td>~$5</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">Phase 2</span></td>
+          <td>5기</td>
+          <td>$50M</td>
+          <td>$15M</td>
+          <td>$300</td>
+          <td>~$25</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">Phase 3</span></td>
+          <td>10기</td>
+          <td>$100M</td>
+          <td>$30M</td>
+          <td>$600</td>
+          <td>~$50</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-orange">Phase 4</span></td>
+          <td>50기</td>
+          <td>$500M</td>
+          <td>$150M</td>
+          <td>$3,000</td>
+          <td>~$250</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="highlight-box">
+    <div class="big-num">월 ~$600</div>
+    <div class="big-label">10,000 NPT 보유 · SMR 10기 기준 월 수익</div>
+    <div class="big-desc">건물 한 채의 월세 수익이 지갑에 자동으로 입금됩니다</div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- PAGE 5: 기술 구조 + 토큰 유틸리티              -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">04 — Architecture</div>
+  <h2>기술 구조</h2>
+  <p>
+    NukePower 프로토콜은 온체인 투명성과 오프체인 실물 자산(RWA) 데이터를 안전하게 결합합니다. 핵심은 Oracle을 통한 검증 가능한 수익 데이터 연동입니다.
+  </p>
+
+  <div class="flow-diagram">
+    <h4>NukePower Protocol Architecture</h4>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 20px;">
+      <!-- Layer 1 -->
+      <div style="text-align: center;">
+        <div style="background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.2); border-radius: 12px; padding: 20px; margin-bottom: 12px;">
+          <div style="font-size: 13px; color: var(--accent-cyan); font-family: 'JetBrains Mono'; margin-bottom: 10px; font-weight: 600;">오프체인 레이어</div>
+          <div style="font-size: 13px; color: var(--text-muted); line-height: 1.8;">
+            SMR 발전 데이터<br>
+            전력 판매 수익<br>
+            정부 인증 리포트<br>
+            SCADA 시스템 연동
+          </div>
+        </div>
+      </div>
+      <!-- Layer 2 -->
+      <div style="text-align: center;">
+        <div style="background: rgba(57,255,133,0.08); border: 1px solid rgba(57,255,133,0.2); border-radius: 12px; padding: 20px; margin-bottom: 12px;">
+          <div style="font-size: 13px; color: var(--accent-green); font-family: 'JetBrains Mono'; margin-bottom: 10px; font-weight: 600;">미들웨어 레이어</div>
+          <div style="font-size: 13px; color: var(--text-muted); line-height: 1.8;">
+            Chainlink Oracle<br>
+            데이터 검증 노드<br>
+            수익 집계 엔진<br>
+            감사 트레일
+          </div>
+        </div>
+      </div>
+      <!-- Layer 3 -->
+      <div style="text-align: center;">
+        <div style="background: rgba(255,214,0,0.08); border: 1px solid rgba(255,214,0,0.2); border-radius: 12px; padding: 20px; margin-bottom: 12px;">
+          <div style="font-size: 13px; color: var(--accent-yellow); font-family: 'JetBrains Mono'; margin-bottom: 10px; font-weight: 600;">온체인 레이어</div>
+          <div style="font-size: 13px; color: var(--text-muted); line-height: 1.8;">
+            NPT 토큰 (ERC-20)<br>
+            수익 분배 컨트랙트<br>
+            거버넌스 모듈<br>
+            스테이킹 풀
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>핵심 스마트 컨트랙트</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>컨트랙트</th>
+          <th>역할</th>
+          <th>주기</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code style="color: var(--accent-cyan); font-family: 'JetBrains Mono'; font-size: 13px;">RevenueOracle.sol</code></td>
+          <td>SMR 수익 데이터를 온체인에 기록</td>
+          <td>일 1회</td>
+        </tr>
+        <tr>
+          <td><code style="color: var(--accent-green); font-family: 'JetBrains Mono'; font-size: 13px;">Distributor.sol</code></td>
+          <td>30% 수익을 NPT 비율로 자동 분배</td>
+          <td>월 1회</td>
+        </tr>
+        <tr>
+          <td><code style="color: var(--accent-yellow); font-family: 'JetBrains Mono'; font-size: 13px;">Governance.sol</code></td>
+          <td>NPT 보유자의 프로토콜 제안·투표</td>
+          <td>상시</td>
+        </tr>
+        <tr>
+          <td><code style="color: var(--accent-purple); font-family: 'JetBrains Mono'; font-size: 13px;">Vesting.sol</code></td>
+          <td>팀·파트너 토큰 시간 잠금</td>
+          <td>36~48개월</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-num">05 — Token Utility</div>
+  <h2>토큰 유틸리티</h2>
+  <p>NPT는 단순 보유 자산이 아닌, NukePower 생태계의 핵심 인프라입니다.</p>
+
+  <div class="utility-grid">
+    <div class="utility-card">
+      <div class="u-icon cyan-bg">⚡</div>
+      <h4>수익 자동 분배</h4>
+      <p>SMR 발전 수익의 30%가 매월 NPT 보유 비율에 따라 USDC로 자동 입금됩니다.</p>
+    </div>
+    <div class="utility-card">
+      <div class="u-icon green-bg">🗳️</div>
+      <h4>거버넌스 투표권</h4>
+      <p>신규 SMR 파트너 승인, 수익 분배율 조정, 프로토콜 업그레이드 등 핵심 의사결정에 참여합니다.</p>
+    </div>
+    <div class="utility-card">
+      <div class="u-icon yellow-bg">💎</div>
+      <h4>수수료 할인</h4>
+      <p>NPT 스테이킹 시 네트워크 수수료 최대 50% 할인. 장기 보유자에게 추가 보상이 주어집니다.</p>
+    </div>
+  </div>
+
+  <h3>기존 에너지 투자 vs NPT 비교</h3>
+  <div class="compare-bars">
+    <div class="bar-item">
+      <div class="bar-label">
+        <span>최소 투자금</span>
+        <span>NPT: $10 vs 전통: $1B+</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width: 0.001%; background: var(--accent-red); min-width: 4px;"></div>
+      </div>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">NPT 진입장벽: 사실상 제로</div>
+    </div>
+    <div class="bar-item">
+      <div class="bar-label">
+        <span>유동성</span>
+        <span>NPT: 24/7 거래 vs 전통: 10~30년 잠금</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));"></div>
+      </div>
+    </div>
+    <div class="bar-item">
+      <div class="bar-label">
+        <span>수익 투명성</span>
+        <span>NPT: 온체인 실시간 vs 전통: 분기별 보고서</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));"></div>
+      </div>
+    </div>
+    <div class="bar-item">
+      <div class="bar-label">
+        <span>글로벌 접근성</span>
+        <span>NPT: 전세계 누구나 vs 전통: 국가별 규제</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- PAGE 6: 로드맵 + 디스클레이머                  -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">06 — Roadmap</div>
+  <h2>로드맵</h2>
+
+  <div class="roadmap">
+    <div class="roadmap-item active">
+      <div class="roadmap-date">Q1 2026</div>
+      <div class="roadmap-title">테스트넷 런칭 + 첫 파트너십</div>
+      <div class="roadmap-desc">
+        Ethereum Sepolia 테스트넷에 핵심 스마트 컨트랙트 배포. 첫 SMR 운영사와 LOI(의향서) 체결. Oracle 프로토타입 개발 완료. 커뮤니티 베타 프로그램 시작.
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-date">Q2 2026</div>
+      <div class="roadmap-title">메인넷 런칭 + TGE</div>
+      <div class="roadmap-desc">
+        NPT 토큰 메인넷 발행 및 IDO 진행. 주요 DEX/CEX 상장. 감사(Audit) 완료 리포트 공개. 거버넌스 모듈 활성화.
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-date">Q3 2026</div>
+      <div class="roadmap-title">파일럿 수익 분배 + Oracle 프로토콜 검증</div>
+      <div class="roadmap-desc">
+        파트너 SMR 운영사와의 협약에 따라 수익 연동 풀 운영 개시. Chainlink Oracle 프로토콜 검증 완료 및 테스트넷 시뮬레이션 수익 분배 실행. 실물 SMR 상용 가동 일정에 따라 실수익 연동 시점은 별도 공지.
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-date">Q1 2027</div>
+      <div class="roadmap-title">네트워크 확장 — SMR 5기</div>
+      <div class="roadmap-desc">
+        북미·유럽 SMR 5기 파트너십 체결. 멀티체인 확장(Arbitrum, Base). 기관 온보딩 프로그램 시작.
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-date">Q4 2027</div>
+      <div class="roadmap-title">글로벌 SMR 네트워크 10기 달성</div>
+      <div class="roadmap-desc">
+        아시아·중동 포함 글로벌 SMR 10기 연동. 연간 분배 풀 $40M 달성. NPT DAO 완전 자율 운영 전환.
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- DISCLAIMER + FOOTER                         -->
+<!-- ════════════════════════════════════════════ -->
+<div class="disclaimer">
+  <strong>⚠️ 면책 조항 (Disclaimer)</strong><br><br>
+  본 백서는 NukePower Token(NPT) 프로젝트의 기술적 비전과 구조를 설명하기 위한 기술 문서입니다. 본 문서는 투자 권유, 금융 자문, 또는 증권 발행을 구성하지 않습니다. NPT 토큰은 NukePower 생태계 내의 유틸리티 토큰이며, 증권, 지분, 또는 채무 상품이 아닙니다.<br><br>
+  본 문서에 포함된 수익 시뮬레이션은 가상의 시나리오이며, 실제 수익을 보장하지 않습니다. 암호화 자산은 높은 변동성과 위험을 수반합니다. SMR 발전소의 규제 환경, 운영 상태, 시장 조건에 따라 수익이 변동될 수 있습니다. 참여 전 관할권 법률을 확인하시기 바랍니다.<br><br>
+  본 문서의 내용은 사전 공지 없이 변경될 수 있으며, 최신 버전은 공식 채널을 통해 확인하시기 바랍니다.
+</div>
+
+<div class="footer">
+  <p style="font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">NukePower Token</p>
+  <p style="font-family: 'JetBrains Mono'; color: var(--accent-cyan);">Powering the future, one token at a time.</p>
+  <p style="margin-top: 20px;">© 2026 NukePower Protocol — All Rights Reserved</p>
+  <p>Whitepaper v1.1 · May 2026</p>
+</div>
+
+</div><!-- .page -->
+
+</body>
+</html>
